@@ -123,6 +123,7 @@ def activity_exists(
     activity_type: str,
     activity_name: str,
 ) -> dict | None:
+    
     # Check if an activity already exists in the Notion database and return it if found.
 
     # Determine the correct activity type for the lookup
@@ -313,6 +314,8 @@ def main():
             activity.get('activityType', {}).get('typeKey', 'Unknown'),
             activity_name
         )
+        if "Running" not in activity_type and "Swimming" not in activity_type:
+            continue
 
         # Check if activity already exists in Notion
         existing_activity = activity_exists(notion_client, database_id, activity_date, activity_type, activity_name)
