@@ -24,29 +24,34 @@ def get_garmin_client() -> tuple[Garmin, GarminConfiguration]:
 
 
 def _get_garmin_client() -> Garmin:
+    email = os.getenv("GARMIN_EMAIL")
+    password = os.getenv("GARMIN_PASSWORD")
+
+    if email and password:
+        # Each workflow script logs in separately. To avoid four password logins
+        # per run (which invites a 429), the first script saves its session in
+        # GARMIN_SESSION_DIR and the others reuse it. In GitHub Actions this is
+        # the runner's temp folder, which is wiped after every job, so each run
+        # still starts with a fresh email + password login.
+        print("Using GARMIN_EMAIL / GARMIN_PASSWORD...")
+        garmin_client = Garmin(email, password)
+        garmin_client.login(tokenstore=os.getenv("GARMIN_SESSION_DIR") or None)
+        return garmin_client
+
+    # Only used when no email/password is set. A failed password login is never
+    # retried with the token: it should fail visibly instead.
     garmin_auth_token = os.getenv("GARMIN_AUTH_TOKEN")
 
-    if not garmin_auth_token:
-        raise ValueError(
-            "GARMIN_AUTH_TOKEN is required. "
-            "See README_AUTH_SETUP.md for instructions on generating a token."
-        )
+    if garmin_auth_token:
+        print("GARMIN_EMAIL / GARMIN_PASSWORD not set, using GARMIN_AUTH_TOKEN...")
+        garmin_client = Garmin()
+        garmin_client.login(tokenstore=garmin_auth_token)
+        return garmin_client
 
-    # GARMIN_AUTH_TOKEN is passed as an inline JSON string (>512 chars), so the
-    # library treats it as token data rather than a file path. This means the
-    # access token is refreshed in memory on each run via diauth.garmin.com
-    # (standard OAuth2 refresh — separate from the SSO endpoints that are
-    # rate-limited), but the refreshed token is never written back anywhere.
-    #
-    # This is safe as long as Garmin issues non-rotating refresh tokens, which
-    # is currently the case. If that ever changes and runs start failing with
-    # 401s, we might need to add a workflow step that writes the updated token
-    # back to the GARMIN_AUTH_TOKEN secret after each run via `gh secret set`,
-    # or otherwise persist the token across runs.
-    garmin_client = Garmin()
-    garmin_client.login(tokenstore=garmin_auth_token)
-
-    return garmin_client
+    raise ValueError(
+        "GARMIN_EMAIL and GARMIN_PASSWORD are required "
+        "(or GARMIN_AUTH_TOKEN as a fallback, see README_AUTH_SETUP.md)."
+    )
 
 
 def _get_garmin_configuration():
