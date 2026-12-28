@@ -28,11 +28,11 @@ def _get_garmin_client() -> Garmin:
     password = os.getenv("GARMIN_PASSWORD")
 
     if email and password:
-        # Each workflow script logs in separately. To avoid four password logins
-        # per run (which invites a 429), the first script saves its session in
-        # GARMIN_SESSION_DIR and the others reuse it. In GitHub Actions this is
-        # the runner's temp folder, which is wiped after every job, so each run
-        # still starts with a fresh email + password login.
+        # Each workflow script logs in separately. To keep it to one password
+        # login per run (several in a row invite a 429), the first script saves
+        # its session in GARMIN_SESSION_DIR and the others reuse it. In GitHub
+        # Actions this is the runner's temp folder, which is wiped after every
+        # job, so each run still starts with a fresh email + password login.
         print("Using GARMIN_EMAIL / GARMIN_PASSWORD...")
         garmin_client = Garmin(email, password)
         garmin_client.login(tokenstore=os.getenv("GARMIN_SESSION_DIR") or None)
