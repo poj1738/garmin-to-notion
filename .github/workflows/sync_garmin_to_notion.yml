@@ -29,6 +29,8 @@ jobs:
           # Log in with email + password every run (no saved token to go stale)
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+          # Shares one login between the four scripts below; wiped after every job
+          GARMIN_SESSION_DIR: ${{ runner.temp }}/garmin-session
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DB_ID: ${{ secrets.NOTION_DB_ID }}
           NOTION_PR_DB_ID: ${{ secrets.NOTION_PR_DB_ID }}
